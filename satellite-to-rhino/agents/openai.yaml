@@ -1,0 +1,4 @@
+interface:
+  display_name: "Satellite to Rhino"
+  short_description: "Build an editable Rhino site from a map extent"
+  default_prompt: "Use $satellite-to-rhino to build an editable Rhino site model for this satellite image and map boundary."

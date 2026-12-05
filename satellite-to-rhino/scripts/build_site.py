@@ -20,6 +20,8 @@ def main():
     parser.add_argument("--dem", type=Path, help="Optional local elevation raster in metres")
     parser.add_argument("--features", type=Path, help="Optional local WGS84 feature collection")
     parser.add_argument("--output", type=Path, required=True, help="A new .3dm path")
+    parser.add_argument("--rhino-version", type=int, choices=(7, 8), default=8,
+                        help="Rhino .3dm output format (default: 8)")
     args = parser.parse_args()
 
     output = args.output.resolve()
@@ -36,6 +38,7 @@ def main():
             "extent_wgs84": list(wgs84.bounds),
             "area_m2": site.area,
             "vertical_interval_m": 1,
+            "rhino_version": args.rhino_version,
             "sources": {},
             "notes": [
                 "Terrace interval describes visualization, not source elevation accuracy.",
@@ -53,9 +56,9 @@ def main():
             bands = terrain_contours(x, y, values, site)
             model, expected = create_model(site, crs, bands, features, report)
             temporary_model = directory / output.name
-            if not model.Write(str(temporary_model), 8):
-                raise ValueError("Could not write the Rhino 8 model.")
-            verify_file(temporary_model, expected)
+            if not model.Write(str(temporary_model), args.rhino_version):
+                raise ValueError(f"Could not write the Rhino {args.rhino_version} model.")
+            verify_file(temporary_model, expected, args.rhino_version)
             report["validation"] = "3dm reopened and all objects checked"
             temporary_report = directory / report_file.name
             temporary_report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

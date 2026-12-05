@@ -20,14 +20,18 @@ With Python 3.12, run the following from the repository root, preferably inside 
 
 使用 Python 3.12，在仓库根目录运行以下命令。建议在 Python 虚拟环境中安装依赖。
 
+The builder runs in Python without QGIS, Rhino, or an MCP server. QGIS is optional for drawing a boundary, inspecting GIS layers, or exporting local inputs. The builder handles coordinate transformations, terrain bands, and model generation in Python.
+
+建模脚本在 Python 中运行，无需安装 QGIS、Rhino 或 MCP。可以选用 QGIS 划定边界、查看 GIS 图层或导出本地输入。坐标转换、地形分级和模型生成都由 Python 脚本完成。
+
 ```sh
 python -m pip install -r satellite-to-rhino/requirements.txt
 python satellite-to-rhino/scripts/build_site.py --bbox 2.3569 48.8860 2.3646 48.89165 --output output/paris.3dm
 ```
 
-The builder reads the generated Rhino file back and writes a companion `.report.json` with sources, counts, height estimates and the coordinate transformation. Rhino 8 can open the result. See the [workflow](satellite-to-rhino/references/workflow.md) for GeoTIFF, GeoJSON, and offline inputs.
+The builder reads the generated Rhino file back and writes a companion `.report.json` with the output format, sources, counts, height estimates and the coordinate transformation. See the [workflow](satellite-to-rhino/references/workflow.md) for GeoTIFF, GeoJSON, and offline inputs.
 
-脚本会重新读取生成的 Rhino 文件并校验，同时输出一份 `.report.json`，记录数据来源、对象数量、高度估算和坐标转换。默认输出可用 Rhino 8 打开。GeoTIFF、GeoJSON 和离线输入的用法见[流程说明](satellite-to-rhino/references/workflow.md)。
+脚本会重新读取生成的 Rhino 文件并校验，同时输出一份 `.report.json`，记录输出版本、数据来源、对象数量、高度估算和坐标转换。GeoTIFF、GeoJSON 和离线输入的用法见[流程说明](satellite-to-rhino/references/workflow.md)。
 
 Run a reproducible example without network access after installing dependencies.
 
@@ -45,9 +49,9 @@ The example generates its own input files and validates the resulting Rhino mode
 
 **Rhino 版本兼容性**
 
-The Python builder runs independently of Rhino. It writes Rhino 8 `.3dm` files by default. For Rhino 7, save a copy in Rhino 7 format using Rhino 8 or the Python conversion in the [workflow](satellite-to-rhino/references/workflow.md#open-the-model-in-rhino-7).
+The builder writes Rhino 8 `.3dm` files by default. Add `--rhino-version 7` to write a Rhino 7 file directly. When invoking the Skill, specify “Rhino 7 format” in your request. See the [command example](satellite-to-rhino/references/workflow.md#open-the-model-in-rhino-7).
 
-Python 建模脚本可独立运行，默认写出 Rhino 8 格式的 `.3dm`。Rhino 7 用户可用 Rhino 8 另存为 Rhino 7 格式，也可以按[流程说明](satellite-to-rhino/references/workflow.md#open-the-model-in-rhino-7)用 Python 直接生成兼容副本。
+默认写出 Rhino 8 格式的 `.3dm`。加上 `--rhino-version 7` 可直接生成 Rhino 7 文件。调用 Skill 时，在请求里注明「输出 Rhino 7 格式」即可。参见[命令示例](satellite-to-rhino/references/workflow.md#open-the-model-in-rhino-7)。
 
 ## Data and license
 

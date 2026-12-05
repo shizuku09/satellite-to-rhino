@@ -252,7 +252,9 @@ def create_model(site, crs, bands, features, report):
     return model, expected_z
 
 
-def verify_file(path, expected):
+def verify_file(path, expected, version):
+    if rh.File3dm.ReadArchiveVersion(str(path)) != version * 10:
+        raise ValueError(f"The saved archive does not match Rhino {version} format.")
     saved = rh.File3dm.Read(str(path))
     if saved is None or saved.Settings.ModelUnitSystem != rh.UnitSystem.Meters or len(saved.Objects) != len(expected):
         raise ValueError("The saved Rhino model could not be read or its object inventory changed.")

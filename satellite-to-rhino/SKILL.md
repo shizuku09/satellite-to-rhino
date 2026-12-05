@@ -23,9 +23,13 @@ description: >-
 
    交付新模型和报告。有 Rhino 8 时，打开输出文件核查全场和局部视图。使用 Rhino MCP 时，只操作输出文件或在后台读取文件，保护用户正在编辑的文档。待核图层默认隐藏，检查冲突时可暂时关闭建筑层。
 
-   For Rhino 7 delivery, follow the [conversion instructions](references/workflow.md#open-the-model-in-rhino-7) to make a separate Rhino 7 file.
+   Write Rhino 8 by default. For Rhino 7 delivery, pass `--rhino-version 7` to the builder. See the [version example](references/workflow.md#open-the-model-in-rhino-7).
 
-   要交付给 Rhino 7 用户时，按[转换说明](references/workflow.md#open-the-model-in-rhino-7)另存一份 Rhino 7 格式文件。
+   默认输出 Rhino 8。要交付给 Rhino 7 用户时，给建模脚本传入 `--rhino-version 7`，直接生成 Rhino 7 文件。参见[版本示例](references/workflow.md#open-the-model-in-rhino-7)。
+
+QGIS and desktop Rhino are optional. Use QGIS for input preparation when useful. The Python builder handles geometry and writes the model format directly.
+
+QGIS 和 Rhino 桌面程序均为可选工具。可用 QGIS 准备输入数据，由 Python 脚本处理几何并直接写出模型文件。
 
 The one-metre bands express elevation in the model. Source sampling, accuracy, and vertical reference depend on the elevation product. The model uses editable building extrusions and simplified trees, with no phototextures.
 

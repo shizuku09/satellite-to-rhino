@@ -53,14 +53,19 @@ def run(output):
         ("water", "stream", LineString([(e + 140, n + 150), (e + 210, n + 190)]), {}),
     ]
 
-    def build(name, include_water):
+    def build(name, include_water, version=None):
         features = [feature(kind, identifier, shapely.transform(shape, coordinates, interleaved=False), **tags)
                     for kind, identifier, shape, tags in rows if include_water or kind != "water"]
         vector.write_text(json.dumps({"type": "FeatureCollection", "features": features}), encoding="utf-8")
         result = output / f"{name}.3dm"
-        subprocess.run([sys.executable, str(BUILDER), "--boundary", str(boundary), "--dem", str(dem),
-                        "--features", str(vector), "--output", str(result)], check=True)
+        command = [sys.executable, str(BUILDER), "--boundary", str(boundary), "--dem", str(dem),
+                   "--features", str(vector), "--output", str(result)]
+        if version is not None:
+            command.extend(["--rhino-version", str(version)])
+        subprocess.run(command, check=True)
         report = json.loads(result.with_suffix(".report.json").read_text())
+        assert report["rhino_version"] == (version or 8)
+        assert rh.File3dm.ReadArchiveVersion(str(result)) == (version or 8) * 10
         counts = report["counts"]
         assert counts["Terrain_1m_Terraces"] > 1 and counts["Buildings_SourceHeight"] == 1
         assert counts["Buildings_EstimatedHeight"] == 2 and report["building_fallback_height_m"] == 10.5
@@ -70,10 +75,13 @@ def run(output):
         model = rh.File3dm.Read(str(result))
         courtyard = next(obj.Geometry for obj in model.Objects if obj.Attributes.Name == "courtyard")
         assert courtyard.IsSolid and courtyard.ProfileCount == 2
+        return counts
 
     build("site_without_water", False)
-    build("site_with_water", True)
-    print("Offline example verified: courtyard, height fallback, terrace clipping, trees, conflicts and water.")
+    rhino8_counts = build("site_with_water", True)
+    rhino7_counts = build("site_with_water_rhino7", True, version=7)
+    assert rhino7_counts == rhino8_counts
+    print("Offline example verified: Rhino 7 and 8 archives, courtyards, terrain, trees, conflicts and water.")
 
 
 if __name__ == "__main__":

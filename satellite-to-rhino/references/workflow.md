@@ -19,6 +19,10 @@ The public-data workflow sends the geographic extent to an Overpass service and 
 
 在线流程将地理范围发送给 Overpass 服务，并从 AWS 读取公开 Copernicus DEM 瓦片中所需的数据块。影像像素保留在本地，在线流程无需 GIS 服务凭据。公开高程不可用或已有更好的测绘数据时，可用 `--dem elevation.tif` 读取本地栅格。高程单位须为米，栅格须有明确的坐标参考系，且覆盖范围略大于场地边界。
 
+QGIS is optional. It can help you draw and export a boundary as WGS84 GeoJSON, inspect source layers, or prepare local inputs. The builder performs clipping, reprojection, and elevation banding in Python.
+
+QGIS 为可选工具。你可以用它划定范围并导出 WGS84 GeoJSON、检查源图层或准备本地输入。裁切、重投影和高程分级由 Python 脚本完成。
+
 `--features features.geojson` replaces the online vector query with a WGS84 FeatureCollection. Each feature needs `properties.kind` and can include `source_id`.
 
 `--features features.geojson` 可用本地 WGS84 FeatureCollection 替代在线矢量查询。每个要素须有 `properties.kind`，也可附带 `source_id`。
@@ -42,23 +46,18 @@ See [OpenStreetMap attribution](https://www.openstreetmap.org/copyright) and [Co
 
 **用 Rhino 7 打开模型**
 
-The builder writes a Rhino 8 archive by default. To create a Rhino 7 copy in Rhino 8, use **File → Save As** and select **Rhino 7 3D Models**. The same conversion can run in the builder's Python environment without Rhino installed. Replace the two example paths and run the following. [McNeel documentation](https://docs.mcneel.com/rhino/8/help/en-us/fileio/rhino_3dm_import_export.htm)
+The builder writes Rhino 8 files by default. Add `--rhino-version 7` to produce a Rhino 7 `.3dm` directly. The builder verifies the archive format before publishing the output and records the selected version in the report.
 
-脚本默认写出 Rhino 8 格式。可在 Rhino 8 里选择 **文件 → 另存为 → Rhino 7 3D 模型**。也可在建模脚本使用的 Python 环境中直接转换，无需安装 Rhino。把下面的两个示例路径换成实际路径后运行。 [McNeel 官方文档](https://docs.mcneel.com/rhino/8/help/en-us/fileio/rhino_3dm_import_export.htm)
+脚本默认写出 Rhino 8 文件。加上 `--rhino-version 7` 可直接生成 Rhino 7 格式的 `.3dm`。脚本会在交付文件前核对归档格式，并在报告中记录所选版本。
 
-```python
-from pathlib import Path
-from rhino3dm import File3dm
-
-source = Path("site.3dm")
-target = Path("site-rhino7.3dm")
-if target.exists():
-    raise FileExistsError(target)
-model = File3dm.Read(str(source))
-if model is None or not model.Write(str(target), 7):
-    raise RuntimeError("Rhino 7 conversion failed / Rhino 7 转换失败")
+```sh
+python scripts/build_site.py --bbox 2.3569 48.8860 2.3646 48.89165 --rhino-version 7 --output site-rhino7.3dm
 ```
 
-The Paris sample was converted and read back as archive version 70. The check confirmed the original object count, geometry types, layer visibility and object metadata. This check used the file library. Opening the model in the Rhino 7 desktop app was outside this verification.
+The offline example checks Rhino 7 and Rhino 8 archives (70 and 80) with matching geometry inventories. These checks use the file library. The Rhino 7 desktop application was outside the verification environment.
 
-巴黎样例已转换并重新读取为版本号 70 的 Rhino 7 文件。核对通过的项目包括对象数量、几何类型、图层可见性与对象元数据。此次用文件库完成核查，尚未在 Rhino 7 桌面程序中实测。
+离线示例核对 Rhino 7 和 Rhino 8 两种文件的归档版本号（70 和 80），并检查两者的几何对象统计一致。这些检查通过文件库完成，验证环境不包含 Rhino 7 桌面程序。
+
+For a Rhino 8 file you already have, you can still use **File → Save As → Rhino 7 3D Models** in Rhino 8 to make a compatible copy. [McNeel documentation](https://docs.mcneel.com/rhino/8/help/en-us/fileio/rhino_3dm_import_export.htm)
+
+已有的 Rhino 8 文件仍可在 Rhino 8 中通过 **文件 → 另存为 → Rhino 7 3D 模型** 生成兼容副本。 [McNeel 官方文档](https://docs.mcneel.com/rhino/8/help/en-us/fileio/rhino_3dm_import_export.htm)
